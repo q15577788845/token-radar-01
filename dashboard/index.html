@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peer-Anchor Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="radar.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="kicker">TOKEN LAUNCH RADAR · MODEL <span id="model-version">—</span></p>
+    <h1>Peer-Anchor Radar</h1>
+    <p class="lede">Protocols that record no token yet, ranked by what their token would be worth if
+    the record stayed as it is. Each implied value is anchored to the market-cap-to-TVL median of
+    tokenised peers in the same category, then adjusted for seven-day momentum, track record and
+    chain breadth. Nothing here predicts whether or when a token comes.</p>
+    <div class="stat-strip" id="stat-strip"></div>
+  </div>
+</header>
+
+<section class="controls" aria-label="Board controls">
+  <label class="ctl grow">Search
+    <input id="q" type="search" placeholder="protocol name or slug" autocomplete="off">
+  </label>
+  <label class="ctl">Category
+    <select id="f-category"><option value="">All categories</option></select>
+  </label>
+  <label class="ctl">Chain
+    <select id="f-chain"><option value="">All chains</option></select>
+  </label>
+  <label class="ctl">TVL at least
+    <select id="f-tvl">
+      <option value="0">Any</option>
+      <option value="10000000">$10M</option>
+      <option value="50000000">$50M (watchlist floor)</option>
+      <option value="100000000">$100M</option>
+      <option value="500000000">$500M</option>
+    </select>
+  </label>
+  <label class="ctl">Sort by
+    <select id="f-sort">
+      <option value="rank">Implied value</option>
+      <option value="tvl">TVL</option>
+      <option value="change">7-day change</option>
+      <option value="age">Track record</option>
+      <option value="multiple">Anchor multiple</option>
+    </select>
+  </label>
+  <label class="ctl check">
+    <input id="f-watch" type="checkbox"> Watchlist only
+  </label>
+  <p class="count" id="count"></p>
+</section>
+
+<main>
+  <div class="table-wrap">
+    <table id="board">
+      <thead>
+        <tr>
+          <th class="num">#</th><th>Protocol</th><th class="num">Implied value</th>
+          <th class="num">TVL</th><th class="num">7d</th><th class="num">No-token record</th>
+          <th class="num">Anchor ×</th><th>Chains</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <section id="detail" class="detail" hidden></section>
+
+  <section class="live">
+    <h2>Already trading — the anchor set</h2>
+    <p class="note">These protocols' tokens already trade, so they are never ranked. They are the
+    peers whose market-cap-to-TVL ratios anchor the board above; the largest by market cap are
+    listed here so a reader can sanity-check the multiples.</p>
+    <div class="table-wrap">
+      <table id="live-table">
+        <thead><tr><th>Protocol</th><th>Symbol</th><th class="num">Market cap</th><th class="num">TVL</th><th class="num">Cap / TVL</th><th>Category</th></tr></thead>
+        <tbody id="live-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="method">
+    <h2>How a number is made</h2>
+    <ol>
+      <li><strong>Anchor.</strong> For each category, take every protocol in the snapshot whose token
+      already trades and compute market cap ÷ TVL; the category's anchor is the median of those
+      ratios (a category needs at least four such peers, otherwise the global median is used).
+      Anchors are clamped between 0.05× and 3×.</li>
+      <li><strong>Momentum.</strong> The seven-day TVL change bends the value by at most ±45%, on a
+      saturating curve: one wild week cannot double a protocol, and a bad week cannot erase it.</li>
+      <li><strong>Track record.</strong> The longer DefiLlama has followed a protocol with no token
+      recorded, the more of the anchor it earns — from 0.8× up to about 1.1×, log-scaled over five
+      years so the first year counts most.</li>
+      <li><strong>Breadth.</strong> Each extra chain beyond the first adds 2%, up to five extra chains.</li>
+    </ol>
+    <p class="note">Data: the sealed DefiLlama snapshot of <span id="as-of">—</span>. “Records no token”
+    is a statement about that record: a protocol may have a token the record does not carry.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Peer-Anchor Radar — an entry to the make.fun token-radar-01 bounty. Implied values are this
+  board's own claims, derived only from the snapshot's figures; they are not make.fun's and they
+  are not investment advice.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="radar.js"></script>
+</body>
+</html>
