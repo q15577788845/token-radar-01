@@ -20,8 +20,9 @@ shows the full breakdown for each protocol. Protocols whose token already trades
 ranked: they form the live reference set the anchors come from.
 
 **The board.** All 40 watchlist protocols, plus every other pre-token protocol with at least
-$10M TVL — 273 rows, each with a farm plan assembled from its category's playbook, its main
-chain's cost profile and a position size matched to its TVL tier.
+$10M TVL that is not a wrapped, staked or bridged product of an asset that already trades (the
+watchlist rule's own tests) — 154 rows, each with a farm plan assembled from its category's
+playbook, its main chain's cost profile and a position size matched to its TVL tier.
 
 **The dashboard.** A static page with no framework and no network: a searchable, filterable,
 sortable board, a detail view per protocol with the model's working, and the live anchor set for
