@@ -56,13 +56,15 @@ const MIN_PEERS = 4;
 /** Momentum: implied value moves by at most this share, on a tanh curve over weekly TVL change. */
 const MOMENTUM_WEIGHT = 0.45;
 const MOMENTUM_SCALE_PCT = 30;
+/** Weekly moves inside this band are treated as noise and earn no momentum either way. */
+const MOMENTUM_DEADBAND_PCT = 2;
 
 /** Track record: the age factor runs from AGE_BASE up to AGE_BASE + AGE_SPAN over AGE_HORIZON_DAYS. */
 const AGE_BASE = 0.8;
 const AGE_SPAN = 0.3;
 const AGE_HORIZON_DAYS = 1826;
 /** Protocols whose listing day the snapshot does not carry are scored as if tracked this long. */
-const UNKNOWN_AGE_DAYS = 365;
+const UNKNOWN_AGE_DAYS = 180;
 
 /** Chain breadth: this much per extra chain, up to BREADTH_MAX_EXTRA extra chains. */
 const BREADTH_PER_CHAIN = 0.02;
@@ -149,7 +151,8 @@ export function scoreProtocol(p: Protocol, anchors: PeerAnchors, asOf: string): 
     own !== undefined ? `category median of ${own.peers} tokenised peers` : `global median of ${anchors.globalPeers} tokenised protocols`;
   const peers = own !== undefined ? own.peers : anchors.globalPeers;
 
-  const change = p.change_7d ?? 0;
+  const rawChange = p.change_7d ?? 0;
+  const change = Math.sign(rawChange) * Math.max(0, Math.abs(rawChange) - MOMENTUM_DEADBAND_PCT);
   const momentum = 1 + MOMENTUM_WEIGHT * Math.tanh(change / MOMENTUM_SCALE_PCT);
 
   const ageDays = ageInDays(p, asOf);
