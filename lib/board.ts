@@ -77,13 +77,32 @@ function round4(x: number): number {
   return Math.round(x * 10_000) / 10_000;
 }
 
+/** Categories whose products are claims on an asset that already trades, per the watchlist's own rule. */
+const PRODUCT_CATEGORIES = new Set(['Bridge', 'Canonical Bridge', 'Liquid Staking', 'Liquid Restaking', 'Restaked BTC', 'CEX']);
+/** Exchange names the watchlist rule treats as product prefixes, not independent protocols. */
+const EXCHANGE_PREFIXES = ['Binance', 'Coinbase', 'Bybit', 'Kraken', 'Bitget', 'OKX', 'Bitfinex', 'Gemini'];
+
+/**
+ * True when a protocol looks like a wrapped, staked or bridged product of an asset whose token
+ * already trades — the same tests the snapshot's watchlist rule states (category, the whole
+ * words wrapped/staked/staking in the name, a trailing version marker, an exchange prefix).
+ * Such products are not launch candidates: their value already trades under the parent asset.
+ * The test never applies to watchlist members, which the house's rule already kept.
+ */
+export function isTokenisedProduct(p: Protocol): boolean {
+  if (p.category !== null && PRODUCT_CATEGORIES.has(p.category)) return true;
+  if (/(^|\s)(wrapped|staked|staking)(\s|$)/i.test(p.name)) return true;
+  if (/\s(?:[Vv]\d+|\d+\.\d+)$/.test(p.name)) return true;
+  return EXCHANGE_PREFIXES.some((x) => p.name.startsWith(x));
+}
+
 /** Build the ranked board and the dashboard data from one snapshot. */
 export function buildRadar(snapshot: Snapshot): Radar {
   const anchors = peerAnchors(snapshot);
   const watch = new Set(snapshot.watchlist);
 
   const chosen: Protocol[] = snapshot.protocols.filter(
-    (p) => recordsNoToken(p) && (watch.has(p.slug) || p.tvl_usd >= EARLY_TVL_FLOOR_USD),
+    (p) => recordsNoToken(p) && (watch.has(p.slug) || (p.tvl_usd >= EARLY_TVL_FLOOR_USD && !isTokenisedProduct(p))),
   );
 
   const scored = chosen.map((p) => ({ p, score: scoreProtocol(p, anchors, snapshot.as_of) }));
